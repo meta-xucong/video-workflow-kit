@@ -1,0 +1,29 @@
+{
+  "preset": "zh-product-narration",
+  "segments": [
+    {
+      "rate_percent": 10,
+      "pitch_hz": 4,
+      "pause_ms": 220,
+      "cues": [
+        {
+          "text": "先看这两行文字，",
+          "spoken_text": "先看这两排文字，"
+        },
+        {
+          "text": "再看图里有什么。"
+        }
+      ]
+    },
+    {
+      "rate_percent": 8,
+      "pitch_hz": 1,
+      "pause_ms": 180,
+      "cues": [
+        {
+          "text": "信息放在一起，就更容易看清楚了。"
+        }
+      ]
+    }
+  ]
+}

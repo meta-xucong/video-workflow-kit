@@ -105,3 +105,5 @@ Paths are private-project-relative with forward slashes. To use an existing imag
 Offline end-to-end check: `python examples/product-video/visual_smoke.py --ffmpeg PATH/ffmpeg --ffprobe PATH/ffprobe`. The sample adapter writes deterministic fixture images, not AI imagery; it demonstrates how to connect a real adapter without publishing private inputs.
 
 For generated image sheets, aligned Remotion layouts and multiple independent review exports, use [Image to Video](IMAGE-TO-VIDEO.md).
+
+For an opt-in Chinese voice profile, pronunciation overrides and word-timed subtitles, see [Chinese narration](CHINESE-NARRATION.md).
