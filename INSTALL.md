@@ -2,15 +2,17 @@
 
 This repository can be installed by asking Codex to read this file and follow it:
 
-> Read `https://github.com/meta-xucong/voice-director-cli`, follow its `INSTALL.md`, and install the project and its Codex skills on this Windows computer. Use the default install locations unless they already contain unrelated files. Report each change and run the documented checks.
+> Read `https://github.com/meta-xucong/video-workflow-kit`, follow its `INSTALL.md`, and install the project and its Codex skills on this Windows computer. Use the default install locations unless they already contain unrelated files. Report each change and run the documented checks.
 
 ## What the setup does
 
-1. Clones this public repository to `%USERPROFILE%\Documents\Codex\voice-director-cli` unless Codex has already cloned it elsewhere for this task.
+1. Clones this public repository to `%USERPROFILE%\Documents\Codex\video-workflow-kit` unless Codex has already cloned it elsewhere. An existing checkout named `voice-director-cli` can be reused after verifying its Git remote; do not rename or overwrite the local directory.
 2. Runs `scripts/install.ps1` from the clone.
 3. Checks for Python 3.12. If missing and WinGet is available, the script installs Python 3.12 through WinGet; otherwise it stops with instructions to install Python 3.12.
 4. Installs the four related Skills under `%CODEX_HOME%\skills` or `%USERPROFILE%\.codex\skills`, preserving their sibling folders and references.
 5. Runs the offline test suite and CLI smoke checks.
+
+The installer registers the four original courseware Skills. For optional installation of `product-video-pipeline`, see the [product video guide](docs/PRODUCT-VIDEO.md). The Python commands are unchanged.
 
 No pip packages, speech models, TTS provider accounts, or API keys are required. The setup does not call a TTS service or upload course material. If Python is absent, the script attempts a user-scope install of `Python.Python.3.12` with WinGet and accepts the package/source agreements so the setup can proceed unattended. Microsoft documents the WinGet install options in its [install command reference](https://learn.microsoft.com/en-us/windows/package-manager/winget/install). If WinGet is missing or installation fails, the script stops and explains the manual step.
 

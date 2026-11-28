@@ -1,23 +1,20 @@
-# Source-to-Voice Courseware Pipeline
+# Video Workflow Kit
 
-This repository provides source-to-narration guidance and offline voice-direction tools. For the full flow, use the [integrated pipeline skill](skills/courseware-pipeline/SKILL.md) as the routing entry: it reuses `courseware-video-remake`, gets the TTS choice, follows that workflow's narration and voice-audition acceptance points, then hands off to the selected existing TTS tool and the user's HyperFrames project. This repository does not add a second renderer or a new orchestration engine.
+Video Workflow Kit takes an approved script and shot list to a review export: prepare visuals, run the project's voice and caption tools, render, and check the output. It also includes the original source-to-narration courseware workflow. **Voice Director** remains the name of the offline narration-control module.
 
-1. **Source to clean narration** is an LLM/skill workflow for separate ASR/OCR evidence, uncertainty-aware correction, complete source-segment coverage, and a natural spoken rewrite. After drafting, the current main harness personally assesses and polishes the spoken copy once, then a separate reviewer checks that polished frozen narration against the complete source map; a topic list alone cannot pass. Start with [the integrated pipeline skill](skills/courseware-pipeline/SKILL.md) or the [source-to-script module](skills/source-to-script/SKILL.md).
-2. **Voice direction** is the deterministic, offline Python CLI described below. It validates a locked UTF-8 narration script and director map, prepares backend-specific draft artifacts, builds lossless chunks, and audits word-alignment JSON.
-
-The exact-byte hash handoff applies only when the optional Voice Director CLI is used. The pipeline skill is a routing guide that reuses installed skills and tools; it is not a standalone automation executable. The existing remake workflow can still require source-use permission, approval before cloud transfer or paid generation, and acceptance of the narration and voice audition. See [the chained workflow and handoffs](docs/PIPELINE.md). The CLI does not run ASR/OCR, perform LLM correction or rewriting, generate audio, call TTS services, or upload content.
-
-## Product video workflow
-
-For a product brief rather than a source lesson, use the [product-video pipeline](skills/product-video-pipeline/SKILL.md). It adds claim-to-shot planning, separate voice/caption instructions, local revision planning and export checks. Its [project guide](docs/PRODUCT-VIDEO.md) explains the offline `python -m product_video` commands and the handoff to your existing render and media tools. The source-lesson workflow and `python -m voice_director` are unchanged.
+- **Product videos:** [Product Video Pipeline](skills/product-video-pipeline/SKILL.md) and [project guide](docs/PRODUCT-VIDEO.md). Reuse existing images, optionally fill visual gaps with a configured image adapter, and run a review build with the project's own tools. The kit does not rewrite approved copy or bundle a generation service or renderer.
+- **Courseware:** [Courseware Pipeline](skills/courseware-pipeline/SKILL.md) and [workflow guide](docs/PIPELINE.md). Turn source material into a source-faithful narration, then hand it off to the selected voice and render tools.
+- **Voice direction:** run `python -m voice_director` for offline script validation, backend preparation, chunking, and alignment auditing.
 
 ## Install with Codex
 
-Ask Codex: “Read `https://github.com/meta-xucong/voice-director-cli`, follow its [INSTALL.md](INSTALL.md), and install the project and its Codex skills on this computer.” The guide explains the clone location, and [the setup script](scripts/install.ps1) installs the related skills, checks Python 3.12, and runs the offline tests. It uses WinGet to install Python only when Python 3.12 is missing. The project has no pip dependencies.
+Ask Codex: “Read `https://github.com/meta-xucong/video-workflow-kit`, follow its [INSTALL.md](INSTALL.md), and install the project and its Codex skills on this computer.” The guide explains the clone location, and [the setup script](scripts/install.ps1) installs the related skills, checks Python 3.12, and runs the offline tests. It uses WinGet to install Python only when Python 3.12 is missing. The project has no pip dependencies.
 
-The `skills/` entries are plain skill files in this repository; cloning it does not register them with Codex. Use the installer above to place the four related folders in your Codex skills directory while preserving their sibling structure and the rewrite skill's `references/` folder. Keep course inputs, narration, director maps, and generated reports outside this public repository. Alignment reports can contain recognized narration words; use a private work directory such as a sibling `courseware-private` folder. The `.gitignore` entries are an extra safeguard, not a substitute for keeping user material outside the repository.
+The `skills/` entries are plain skill files in this repository; cloning it does not register them with Codex. Use the installer above to place the four related folders in your Codex skills directory while preserving their sibling structure and the rewrite skill's `references/` folder. The optional product-video Skill has separate instructions in the [product video guide](docs/PRODUCT-VIDEO.md). Keep course inputs, narration, director maps, and generated reports outside this public repository. Alignment reports can contain recognized narration words; use a private work directory such as a sibling `courseware-private` folder. The `.gitignore` entries are an extra safeguard, not a substitute for keeping user material outside the repository.
 
-This standard-library-only tool is offline: it does not install or load models, call TTS APIs, upload text, edit audio, or rewrite the narration.
+## Voice Director CLI
+
+This standard-library-only module is offline: it does not install or load models, call TTS APIs, upload text, edit audio, or rewrite the narration.
 
 Run commands from this directory with Python 3.12:
 
