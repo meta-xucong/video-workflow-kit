@@ -5,7 +5,7 @@ description: Produce or revise short product videos from a product brief, eviden
 
 # Product Video Pipeline
 
-Locate the Voice Director CLI checkout and read its docs/PRODUCT-VIDEO.md. Use a separate private project directory. For courseware source fidelity, use the existing courseware-pipeline skill instead.
+Locate the Video Workflow Kit checkout and read its docs/PRODUCT-VIDEO.md. Use a separate private project directory. For courseware source fidelity, use the existing courseware-pipeline skill instead.
 
 1. Determine audience, offer, claims and their limits. Link each spoken selling point to verifiable evidence. Create a natural spoken script and a matching shot outline. If the owner supplied an accepted baseline, change only what they asked to change.
 2. Prefer real product images and captures for claims. Use authorized image tools to fill gaps with labeled illustrative assets, not fake product proof. Keep images and credentials outside public source control. Optionally add a visual plan beside the manifest, preview the missing images and confirm the configured provider and usage before sending them. Add the resolved assets to the matching shot IDs; never use a generated visual as product proof.
