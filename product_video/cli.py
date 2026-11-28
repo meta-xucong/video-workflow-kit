@@ -250,6 +250,20 @@ def main(argv=None):
     ex.add_argument("--ffprobe", default="ffprobe")
     ex.add_argument("--release-review", type=Path,
                     help="Optional file- and manifest-bound human checklist; also verifies local asset hashes")
+    rv = sub.add_parser("review", help="Build a review MP4 with explicit project commands")
+    rv.add_argument("manifest", type=Path)
+    rv.add_argument("video", type=Path)
+    rv.add_argument("--ffprobe", default="ffprobe")
+    rv.add_argument("--ffmpeg", default="ffmpeg")
+    rv.add_argument("--prepare-json", help="Trusted prepare command as a JSON argv array")
+    rv.add_argument("--timeout", type=int, default=900)
+    # argparse REMAINDER would swallow flags after the positionals. Split only
+    # for this new command so the old CLI's '--' behavior remains unchanged.
+    argv = list(sys.argv[1:] if argv is None else argv)
+    renderer = []
+    if argv and argv[0] == "review" and "--" in argv:
+        split = argv.index("--")
+        argv, renderer = argv[:split], argv[split + 1:]
     args = parser.parse_args(argv)
     try:
         if args.command == "validate":
@@ -257,6 +271,11 @@ def main(argv=None):
             result = {"valid": True, "assets_verified": args.check_assets, "total_frames": duration(project), "shots": len(project["shots"])}
         elif args.command == "impact":
             result = affected(load(args.before, check_assets=True), load(args.after, check_assets=True))
+        elif args.command == "review":
+            from .review import build_review, read_command
+            result = build_review(args.manifest, args.video, renderer,
+                                  prepare=read_command(args.prepare_json), ffprobe=args.ffprobe,
+                                  ffmpeg=args.ffmpeg, timeout=args.timeout)
         else:
             raw = args.manifest.read_bytes()
             project = load(args.manifest, check_assets=bool(args.release_review), raw=raw)

@@ -47,3 +47,19 @@ python -m product_video validate ../private-product-demo/project.json --check-as
 ```
 
 The example generates two synthetic graphics and two silent WAV placeholders, not actual TTS. To test the complete offline handoff with an existing installed FFmpeg and FFprobe, run `python examples/product-video/smoke.py --ffmpeg PATH/ffmpeg.exe --ffprobe PATH/ffprobe.exe`. This renders a small fixture, replaces only its first shot and confirms the second decoded shot and the encoded audio were preserved. It uses a temporary directory and no private source material. To automate your own project, follow [the product-video skill](../skills/product-video-pipeline/SKILL.md). To register it in Codex, copy only the `skills/product-video-pipeline` folder into your configured Codex skills directory, provided that destination does not already contain a different skill. This is optional; the existing installation procedure and four installed skills are unchanged.
+
+## One-command review build
+
+Run a trusted project adapter and renderer from the checkout root:
+
+```powershell
+python -m product_video review PATH/project.json PATH/review.mp4 --ffmpeg ffmpeg --ffprobe ffprobe -- python PATH/render.py
+```
+
+Use an absolute adapter path (or paths relative to the manifest directory). The renderer receives two appended arguments: the manifest path and a fresh staging MP4 path. An optional `--prepare-json` takes a command as a JSON argv array, e.g. `'["python","prepare.py"]'` (shell quoting varies). The prepare adapter receives the manifest path as its last argument and may generate narration, timed captions and the manifest. Both adapters run with the manifest directory as their working directory; use absolute executable paths when needed. Set `--timeout` (seconds) to adjust the default 900-second per-step limit.
+
+Only execute adapters you trust. Commands are explicit CLI arguments, never read from a manifest, and no shell is used. The command checks asset hashes before rendering, checks export geometry and timing, decodes both streams, and rechecks hashes before atomically replacing the requested MP4. A failed render preserves an existing output. The prepare adapter owns its intermediate files. The result is a technical **review copy**, not a release receipt: review the spoken words, layout and rights separately. This neither supplies a renderer/TTS service nor publishes.
+
+For a synthesis adapter, use `from product_video.voice_cache import voice_cache_key`. Pass the provider, engine/model revision, voice and exact submitted text, plus all parameters that affect audio (such as rate, pitch, output format and any pronunciation overrides). Use non-secret IDs and never put credentials in the key inputs. Store audio and any timing sidecar under that key; publish cache entries only once all required files are complete. An unchanged line can reuse its cache after another line changes.
+
+Run the independent desk-lamp fixture with "python examples/product-video/review_smoke.py --ffmpeg PATH/ffmpeg.exe --ffprobe PATH/ffprobe.exe". It exercises a cold build, a one-line change and unchanged cache reuse, and verifies that missing/corrupt output or a mismatched asset hash cannot replace the last good file.
