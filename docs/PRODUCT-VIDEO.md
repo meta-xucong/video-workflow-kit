@@ -103,3 +103,5 @@ Paths are private-project-relative with forward slashes. To use an existing imag
 5. On revision keep the prior export and manifest, update only affected slots, preview again and let unaffected visuals reuse their cache. Generation errors stop before rendering and preserve the prior MP4. Completed images remain cached; a failed or interrupted request leaves a `pending` marker to avoid duplicate submission. Inspect the adapter/provider job and recover the result if possible; only clear that exact marker after confirming it is safe to resubmit, then preview and approve again. Do not delete the entire cache for one failed image. Nothing is published by this workflow.
 
 Offline end-to-end check: `python examples/product-video/visual_smoke.py --ffmpeg PATH/ffmpeg --ffprobe PATH/ffprobe`. The sample adapter writes deterministic fixture images, not AI imagery; it demonstrates how to connect a real adapter without publishing private inputs.
+
+For generated image sheets, aligned Remotion layouts and multiple independent review exports, use [Image to Video](IMAGE-TO-VIDEO.md).
