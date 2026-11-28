@@ -6,3 +6,7 @@ out/
 audit/
 private-work/
 *.egg-info/
+
+# Private product-video working outputs
+.product-visuals/
+.visual-handoff-*/

@@ -63,3 +63,43 @@ Only execute adapters you trust. Commands are explicit CLI arguments, never read
 For a synthesis adapter, use `from product_video.voice_cache import voice_cache_key`. Pass the provider, engine/model revision, voice and exact submitted text, plus all parameters that affect audio (such as rate, pitch, output format and any pronunciation overrides). Use non-secret IDs and never put credentials in the key inputs. Store audio and any timing sidecar under that key; publish cache entries only once all required files are complete. An unchanged line can reuse its cache after another line changes.
 
 Run the independent desk-lamp fixture with "python examples/product-video/review_smoke.py --ffmpeg PATH/ffmpeg.exe --ffprobe PATH/ffprobe.exe". It exercises a cold build, a one-line change and unchanged cache reuse, and verifies that missing/corrupt output or a mismatched asset hash cannot replace the last good file.
+
+## Materials stage: approved copy to a review export
+
+Keep the approved script, shot list and assets in a private directory. The workflow does not write or change the copy. For each shot ID, decide what must be factually accurate, what can be illustrative, and where the title/subtitles will sit. Resolve existing photos, verified screenshots and approved illustrations first; give the generator only the gaps. Product photos and actual screen captures may support claims; generated scenes cannot. After generation, check product fidelity, readability at phone size, and rights separately.
+
+Place `visual-plan.json` beside `project.json`. Use stable manifest asset and shot IDs. One asset may cover multiple shots; declare all of them. Each entry selects exactly one source:
+
+```json
+{
+  "schema_version": 1,
+  "assets": {
+    "product": {
+      "shots": ["opening"],
+      "existing": {"path": "media/product-photo.jpg", "kind": "product_photo"}
+    },
+    "reading-desk": {
+      "shots": ["example"],
+      "generate": {
+        "provider": "configured-service",
+        "model": "selected-model-revision",
+        "prompt": "A softly lit reading desk, vertical composition, keep bottom fifth clear; no text or logos.",
+        "width": 1080,
+        "height": 1920,
+        "references": [],
+        "options": {}
+      }
+    }
+  }
+}
+```
+
+Paths are private-project-relative with forward slashes. To use an existing image instead of generating it, switch that slot to `existing`. Pick a width and height your adapter actually supports. Put framing and any visual safe zones in the prompt. `options` is provider-specific and must contain no credentials. Use non-secret provider/model identifiers and bump them when the actual service or model changes. The workflow does not invent new shot prompts, pick a paid service, or estimate provider prices.
+
+1. Run `python -m product_video visuals PRIVATE/visual-plan.json --generator-json '<JSON argv>'` to preview reused assets, unique missing requests, and the exact approval token. No provider is called. `--generator-json` is explicit trusted command argv, not a command accepted from the plan. Use the same argv for the preview and build (prefer absolute executable and adapter paths). For all-existing plans, omit it.
+2. Review the requests, provider, potential cost and references before passing that token to `product_video review` with `--visual-plan PRIVATE/visual-plan.json --generator-json '<same JSON argv>' --approve-visuals TOKEN` and the normal prepare/renderer arguments. No approval is needed for a fully cached or all-existing plan. If bytes, model, options, adapter argv, or the missing set change, preview and approve the updated inventory. A trusted operator must not use the token to skip an app's own confirmation or billing requirements.
+3. The image adapter runs once per unique missing request. It receives two appended arguments: the JSON request path and a new staged PNG path. The request contains provider, model, exact prompt, dimensions, ordered reference paths with SHA-256 hashes, options and an `idempotency_key`. Resolve reference paths relative to the project working directory, use only the configured provider, validate inputs and provider response, and use the idempotency key where supported. Credentials belong in that adapter's secret store or environment, not in the plan or command line. Exit nonzero on failure. The runner checks PNG format, dimensions and decode, then caches the file and its hash under `.product-visuals/`.
+4. The prepare adapter reads the resolved JSON map via `PRODUCT_VIDEO_VISUALS` while it runs. Copy each planned entry's `path`, `sha256`, and `kind` into the corresponding final manifest asset, with `rights: "unverified"` unless separately evidenced. List it in the declared shots. The runner checks these bindings and prevents generated images from being used as product proof. Then normal narration, caption timing, rendering, and technical review checks apply. Without a prepare adapter, the existing manifest must already bind the resolved visuals.
+5. On revision keep the prior export and manifest, update only affected slots, preview again and let unaffected visuals reuse their cache. Generation errors stop before rendering and preserve the prior MP4. Completed images remain cached; a failed or interrupted request leaves a `pending` marker to avoid duplicate submission. Inspect the adapter/provider job and recover the result if possible; only clear that exact marker after confirming it is safe to resubmit, then preview and approve again. Do not delete the entire cache for one failed image. Nothing is published by this workflow.
+
+Offline end-to-end check: `python examples/product-video/visual_smoke.py --ffmpeg PATH/ffmpeg --ffprobe PATH/ffprobe`. The sample adapter writes deterministic fixture images, not AI imagery; it demonstrates how to connect a real adapter without publishing private inputs.
