@@ -1,6 +1,6 @@
 ---
 name: product-video-pipeline
-description: Produce or revise short product videos from a product brief, evidence and visual assets, handing off to the existing voice, caption and renderer tools.
+description: Produce, revise, or batch-export product videos from briefs, evidence and visuals. Plan and generate images, preserve approved voices and captions, and render verified review copies.
 ---
 
 # Product Video Pipeline
@@ -13,3 +13,9 @@ Locate the Video Workflow Kit checkout and read its docs/PRODUCT-VIDEO.md. Use a
 4. Use final audio to place captions and shots. Record stable IDs and frame intervals in the project manifest. Run `python -m product_video validate project.json --check-assets` from the checkout with the appropriate manifest path.
 5. Reuse the existing renderer. To build a technical review copy in one command, use the optional review entry with a trusted project adapter and renderer as documented. Key any synthesis cache on the submitted text and voice settings, not the line number. For revisions, compare manifests with `python -m product_video impact`. Reuse unaffected frames/audio where possible; if timing no longer fits, update the timeline and recheck sync instead of forcing a splice.
 6. Read the real phone-size export: confirm readability, panel/title placement, hold time and motion; listen to key phrases and verify sync. Check metadata with `python -m product_video check-export`. Use the human release receipt only after real review and rights checks. Do not publish without authorization.
+\
+## Batch and image-to-video work\
+\
+Read the checkout's docs/IMAGE-TO-VIDEO.md. Create a private folder per video and test one representative clip before starting the batch. If the image tool runs in chat, generate and import its images before building; for CLI generation use only an authorized configured adapter and preview its requests per project. Track original and imported asset hashes; reserve real product imagery for proof.\
+\
+Use the project's renderer. In Remotion keep paired cards on one whole-pixel grid, animate their inner content, and review captions and borders at phone size. Run python -m product_video.batch with a trusted local recipe. Resume only the failed jobs using --only after resolving the failure; inspect any pending image requests before resubmitting. Hand over verified review clips and list any failed or human-review-only checks separately.\
