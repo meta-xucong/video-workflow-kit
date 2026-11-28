@@ -7,6 +7,10 @@ This repository provides source-to-narration guidance and offline voice-directio
 
 The exact-byte hash handoff applies only when the optional Voice Director CLI is used. The pipeline skill is a routing guide that reuses installed skills and tools; it is not a standalone automation executable. The existing remake workflow can still require source-use permission, approval before cloud transfer or paid generation, and acceptance of the narration and voice audition. See [the chained workflow and handoffs](docs/PIPELINE.md). The CLI does not run ASR/OCR, perform LLM correction or rewriting, generate audio, call TTS services, or upload content.
 
+## Product video workflow
+
+For a product brief rather than a source lesson, use the [product-video pipeline](skills/product-video-pipeline/SKILL.md). It adds claim-to-shot planning, separate voice/caption instructions, local revision planning and export checks. Its [project guide](docs/PRODUCT-VIDEO.md) explains the offline `python -m product_video` commands and the handoff to your existing render and media tools. The source-lesson workflow and `python -m voice_director` are unchanged.
+
 ## Install with Codex
 
 Ask Codex: “Read `https://github.com/meta-xucong/voice-director-cli`, follow its [INSTALL.md](INSTALL.md), and install the project and its Codex skills on this computer.” The guide explains the clone location, and [the setup script](scripts/install.ps1) installs the related skills, checks Python 3.12, and runs the offline tests. It uses WinGet to install Python only when Python 3.12 is missing. The project has no pip dependencies.
