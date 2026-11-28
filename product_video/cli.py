@@ -257,6 +257,12 @@ def main(argv=None):
     rv.add_argument("--ffmpeg", default="ffmpeg")
     rv.add_argument("--prepare-json", help="Trusted prepare command as a JSON argv array")
     rv.add_argument("--timeout", type=int, default=900)
+    rv.add_argument("--visual-plan", type=Path)
+    rv.add_argument("--generator-json", help="Trusted image adapter argv as JSON")
+    rv.add_argument("--approve-visuals", help="Exact approval token from the visuals inventory")
+    vi = sub.add_parser("visuals", help="Preview missing and reusable images without generating")
+    vi.add_argument("plan", type=Path)
+    vi.add_argument("--generator-json", help="Same trusted adapter argv that review will receive")
     # argparse REMAINDER would swallow flags after the positionals. Split only
     # for this new command so the old CLI's '--' behavior remains unchanged.
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -271,11 +277,17 @@ def main(argv=None):
             result = {"valid": True, "assets_verified": args.check_assets, "total_frames": duration(project), "shots": len(project["shots"])}
         elif args.command == "impact":
             result = affected(load(args.before, check_assets=True), load(args.after, check_assets=True))
+        elif args.command == "visuals":
+            from .review import read_command
+            from .visuals import inventory
+            generator = read_command(args.generator_json, "--generator-json")
+            result, _ = inventory(args.plan, args.plan.resolve().parent, generator)
         elif args.command == "review":
             from .review import build_review, read_command
             result = build_review(args.manifest, args.video, renderer,
                                   prepare=read_command(args.prepare_json), ffprobe=args.ffprobe,
-                                  ffmpeg=args.ffmpeg, timeout=args.timeout)
+                                  ffmpeg=args.ffmpeg, timeout=args.timeout, visual_plan=args.visual_plan,
+                                  generator=read_command(args.generator_json, "--generator-json"), approval=args.approve_visuals)
         else:
             raw = args.manifest.read_bytes()
             project = load(args.manifest, check_assets=bool(args.release_review), raw=raw)
