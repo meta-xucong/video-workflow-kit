@@ -107,3 +107,7 @@ Offline end-to-end check: `python examples/product-video/visual_smoke.py --ffmpe
 For generated image sheets, aligned Remotion layouts and multiple independent review exports, use [Image to Video](IMAGE-TO-VIDEO.md).
 
 For an opt-in Chinese voice profile, pronunciation overrides and word-timed subtitles, see [Chinese narration](CHINESE-NARRATION.md).
+
+## Optional automatic editing of pre-composed shots
+
+See [Automatic cut planning](AUTOMATIC-CUT.md) for local source trims, mandatory narration cue alignment and non-interactive batch review. This lane preserves the normal renderer for every project without the cut sidecars.

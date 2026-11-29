@@ -26,15 +26,18 @@ def load_jobs(recipe, only):
         renderer = read_command(json.dumps(job["renderer"]), f"{name}.renderer")
         if not renderer:
             raise ValueError(f"{name}: renderer required")
+        require_pacing = job.get("require_pacing", False)
+        if type(require_pacing) is not bool:
+            raise ValueError(f"{name}: require_pacing must be boolean")
         jobs[name] = (root, renderer, read_command(json.dumps(job.get("prepare")), f"{name}.prepare")
                       if "prepare" in job else None, read_command(json.dumps(job["generator"]), f"{name}.generator")
-                      if "generator" in job else None, job.get("approval"))
+                      if "generator" in job else None, job.get("approval"), require_pacing)
     return {name: job for name, job in jobs.items() if not only or name in only}
 
 
 def run_jobs(jobs, *, ffmpeg, ffprobe, timeout):
     result = {}
-    for name, (root, renderer, prepare, generator, approval) in jobs.items():
+    for name, (root, renderer, prepare, generator, approval, require_pacing) in jobs.items():
         plan = root / "visual-plan.json"
         try:
             if not plan.is_file() and (generator is not None or approval is not None):
@@ -42,7 +45,7 @@ def run_jobs(jobs, *, ffmpeg, ffprobe, timeout):
             result[name] = {"ok": True, "review": build_review(
                 root / "project.json", root / "review.mp4", renderer, prepare=prepare,
                 generator=generator, approval=approval, visual_plan=plan if plan.exists() else None,
-                ffmpeg=ffmpeg, ffprobe=ffprobe, timeout=timeout)}
+                ffmpeg=ffmpeg, ffprobe=ffprobe, timeout=timeout, require_pacing=require_pacing)}
         except (ValueError, OSError, RuntimeError, KeyError, TypeError, ZeroDivisionError,
                 subprocess.SubprocessError) as exc:
             result[name] = {"ok": False, "error": str(exc)}
