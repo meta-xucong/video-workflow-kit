@@ -32,7 +32,7 @@ def step(label, argv, cwd, timeout, env=None):
 
 
 def build_review(manifest, output, renderer, *, prepare=None, ffprobe="ffprobe",
-                 ffmpeg="ffmpeg", timeout=900, visual_plan=None, generator=None, approval=None):
+                 ffmpeg="ffmpeg", timeout=900, visual_plan=None, generator=None, approval=None, require_pacing=False):
     from .cli import asset_path, check_video, digest, load
 
     manifest = manifest.resolve()
@@ -43,6 +43,10 @@ def build_review(manifest, output, renderer, *, prepare=None, ffprobe="ffprobe",
     if not renderer or timeout < 1:
         raise ValueError("Review requires -- followed by a renderer command and a positive timeout")
     root = manifest.parent
+    if require_pacing:
+        from .pacing import POLICY
+        if not (root / POLICY).is_file():
+            raise ValueError("Required pacing.json is missing")
     if not output.parent.is_dir():
         raise ValueError("Review output directory must already exist")
     visuals = None
@@ -67,6 +71,27 @@ def build_review(manifest, output, renderer, *, prepare=None, ffprobe="ffprobe",
     if any(asset_path(root, a["path"]) == output for a in project["assets"].values()):
         raise ValueError("Review output cannot overwrite a manifest asset")
 
+    from .cut_plan import BRIEF, PLAN, verify
+    cut_paths = [root / BRIEF, root / PLAN]
+    cut_raw = None
+    cut_count = None
+    if any(p.exists() for p in cut_paths):
+        if not all(p.is_file() for p in cut_paths):
+            raise ValueError("Cut review requires both cut-brief.json and cut-plan.json")
+        cut_raw = [p.read_bytes() for p in cut_paths]
+        cut = verify(manifest, project, ffprobe=ffprobe, brief_raw=cut_raw[0], plan_raw=cut_raw[1])
+        cut_count = len(cut["cuts"])
+
+    from .pacing import POLICY, compile_pacing, verify_caption_carry
+    pacing_path = root / POLICY
+    pacing_raw = None
+    if pacing_path.exists():
+        if cut_count is None:
+            raise ValueError("Pacing review requires a verified cut plan")
+        pacing_raw = pacing_path.read_bytes()
+        paced = compile_pacing(manifest, project, raw=pacing_raw)
+        verify_caption_carry(cut, project)
+
     with tempfile.TemporaryDirectory(prefix=".product-review-", dir=output.parent) as staging:
         video = Path(staging) / "review.mp4"
         step("render", [*renderer, str(manifest), str(video)], root, timeout)
@@ -77,9 +102,21 @@ def build_review(manifest, output, renderer, *, prepare=None, ffprobe="ffprobe",
             ffmpeg, "-nostdin", "-v", "error", "-xerror", "-i", str(video),
             "-map", "0:v:0", "-map", "0:a:0", "-f", "null", "-"
         ], Path.cwd(), timeout)
+        if pacing_raw is not None:
+            if pacing_path.read_bytes() != pacing_raw:
+                raise ValueError("Pacing contract changed during review build")
+            compile_pacing(manifest, project, raw=pacing_raw)
+        if cut_raw is not None and [p.read_bytes() for p in cut_paths] != cut_raw:
+            raise ValueError("Cut brief or plan changed during review build")
         if manifest.read_bytes() != raw or digest(video) != technical["file_sha256"]:
             raise ValueError("Manifest or video changed during review build")
         load(manifest, check_assets=True, raw=raw)
         os.replace(video, output)
+    if pacing_raw is not None:
+        technical.update(pacing_plan_verified=True, opening_visible_frames=paced["opening_visible_frames"],
+                         caption_style_sha256=paced["caption_style_sha256"])
+    if cut_count is not None:
+        technical.update(cut_plan_verified=True, cuts_verified=cut_count,
+                         cut_plan_sha256=hashlib.sha256(cut_raw[1]).hexdigest())
     return dict(technical, project_sha256=hashlib.sha256(raw).hexdigest(),
                 full_decode=True, assets_verified=True, output=str(output), review_only=True)

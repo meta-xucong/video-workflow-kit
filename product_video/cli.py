@@ -257,6 +257,7 @@ def main(argv=None):
     rv.add_argument("--ffmpeg", default="ffmpeg")
     rv.add_argument("--prepare-json", help="Trusted prepare command as a JSON argv array")
     rv.add_argument("--timeout", type=int, default=900)
+    rv.add_argument("--require-pacing", action="store_true")
     rv.add_argument("--visual-plan", type=Path)
     rv.add_argument("--generator-json", help="Trusted image adapter argv as JSON")
     rv.add_argument("--approve-visuals", help="Exact approval token from the visuals inventory")
@@ -287,7 +288,7 @@ def main(argv=None):
             result = build_review(args.manifest, args.video, renderer,
                                   prepare=read_command(args.prepare_json), ffprobe=args.ffprobe,
                                   ffmpeg=args.ffmpeg, timeout=args.timeout, visual_plan=args.visual_plan,
-                                  generator=read_command(args.generator_json, "--generator-json"), approval=args.approve_visuals)
+                                  generator=read_command(args.generator_json, "--generator-json"), approval=args.approve_visuals, require_pacing=args.require_pacing)
         else:
             raw = args.manifest.read_bytes()
             project = load(args.manifest, check_assets=bool(args.release_review), raw=raw)
